@@ -1,675 +1,485 @@
 <script lang="ts">
 	import {
-		IconMapPins,
 		IconMail,
-		IconCalendarClock,
-		IconMessageCircle,
+		IconVideo,
 		IconWorld,
 		IconDeviceMobile,
 		IconRocket,
+		IconCode,
 		IconServer,
 		IconRobot,
-		IconUsers
+		IconMenu2,
+		IconX,
+		IconBrandWhatsapp,
+		IconBrandInstagram,
+		IconBrandYoutube,
+		IconBrandX,
+		IconBrandGithub
 	} from '@tabler/icons-svelte';
-	import { Button } from '$lib/components/ui/button';
-	import * as NavigationMenu from '$lib/components/ui/navigation-menu';
-	import * as Sheet from '$lib/components/ui/sheet';
-	import Theme from '$lib/components/Theme.svelte';
-	import * as Card from '$lib/components/ui/card';
+	import Theme from '#lib/components/Theme.svelte';
+
+	// ── Edit these ───────────────────────────────────────────
+	const name = 'Ravi Raj';
+	const role = 'Software engineer';
+	const email = 'hello@raviraj.xyz';
+	const bookingUrl = 'https://cal.com/calravi/30min';
+	const whatsappUrl = 'https://api.whatsapp.com/send?phone=919350167284';
+	const ctaLabel = 'Book a free call';
 
 	const navLinks = [
-		{ label: 'Works', href: '#works' },
 		{ label: 'Services', href: '#services' },
-		{ label: 'Founder', href: '/founder' },
+		{ label: 'Process', href: '#process' },
+		{ label: 'About', href: '#about' }
+	];
+
+	// Replace the # handles with your own
+	const socials = [
+		{ label: 'Instagram', href: 'https://instagram.com/#', icon: IconBrandInstagram },
+		{ label: 'YouTube', href: 'https://www.youtube.com/@iMrArtist', icon: IconBrandYoutube },
+		{ label: 'X', href: 'https://x.com/eravitw', icon: IconBrandX },
+		{ label: 'GitHub', href: 'https://github.com/ravixraj', icon: IconBrandGithub }
 	];
 
 	const services = [
 		{
 			icons: [IconWorld, IconDeviceMobile],
-			title: 'WEB & MOBILE',
-			description: 'Custom websites and iOS/Android apps built for performance and speed'
+			title: 'Web & mobile',
+			description: 'I build fast, polished web and mobile apps that people enjoy using.'
 		},
 		{
-			icons: [IconRocket],
-			title: 'SAAS & MVPS',
-			description: 'Launch your product fast. From idea to live product in weeks, not months'
+			icons: [IconRocket, IconCode],
+			title: 'SaaS & MVPs',
+			description: 'I take your idea from sketch to live product in weeks, not months.'
 		},
 		{
 			icons: [IconServer, IconRobot],
-			title: 'BACKEND & AI',
-			description: 'Scalable server architecture with AI agents to automate your business'
+			title: 'Backend & AI',
+			description: 'I build secure APIs and AI agents that keep working while you sleep.'
 		}
 	];
 
-	let mobileOpen = $state(false);
+	// Tech logos for the Experience section (Simple Icons CDN)
+	const techLogos: Record<string, string> = {
+		TypeScript: 'https://cdn.simpleicons.org/typescript/3178C6',
+		'React Native': 'https://cdn.simpleicons.org/react/61DAFB',
+		React: 'https://cdn.simpleicons.org/react/61DAFB',
+		SvelteKit: 'https://cdn.simpleicons.org/svelte/FF3E00',
+		'Tailwind CSS': 'https://cdn.simpleicons.org/tailwindcss/06B6D4',
+		Hono: 'https://cdn.simpleicons.org/hono/E36002',
+		Drizzle: 'https://cdn.simpleicons.org/drizzle/22C55E',
+		PostgreSQL: 'https://cdn.simpleicons.org/postgresql/4169E1',
+		'Node.js': 'https://cdn.simpleicons.org/nodedotjs/5FA04E',
+		Bun: 'https://cdn.simpleicons.org/bun/FBF0DF',
+		SQLite: 'https://cdn.simpleicons.org/sqlite/003B57',
+		Cloudflare: 'https://cdn.simpleicons.org/cloudflare/F38020',
+		Docker: 'https://cdn.simpleicons.org/docker/2496ED',
+		Nginx: 'https://cdn.simpleicons.org/nginx/009639'
+	};
 
-	function close() {
-		mobileOpen = false;
-	}
+	const steps = [
+		{
+			title: 'Idea',
+			text: 'A free 30-minute call. Share your idea and goals, and I’ll map out what it takes.',
+			note: 'bring a rough idea'
+		},
+		{
+			title: 'Design & plan',
+			text: 'I sketch the wireframes and plan the architecture in a few days.',
+			note: ''
+		},
+		{
+			title: 'Build & grow',
+			text: 'I work in weekly sprints, and you see working code every Friday.',
+			note: 'every Friday'
+		},
+		{
+			title: 'Launch & support',
+			text: 'I deploy it and give you 30 days of free support.',
+			note: ''
+		}
+	];
+
+	const journey = [
+		{
+			title: 'Founder & developer',
+			company: 'Self-employed · Remote',
+			period: 'Jan 2026 – now',
+			datetime: '2026-01',
+			text: 'Built websites and apps for 5+ clients end to end, from discovery to launch. Up to 2× conversions through performance, UX and SEO work.',
+			tech: [
+				'TypeScript',
+				'React Native',
+				'SvelteKit',
+				'Tailwind CSS',
+				'Hono',
+				'Drizzle',
+				'PostgreSQL',
+				'Node.js',
+				'SQLite',
+				'Cloudflare'
+			]
+		},
+		{
+			title: 'Full-stack developer',
+			company: 'Freelance · Remote',
+			period: 'Sep – Oct 2025',
+			datetime: '2025-09',
+			text: 'Shipped 2 production SaaS apps, from database design to deployed UI.',
+			tech: ['TypeScript', 'React', 'Bun', 'Hono', 'PostgreSQL', 'Docker', 'Nginx']
+		}
+	];
+
+	let menuOpen = $state(false);
+	const closeMenu = () => (menuOpen = false);
+
+	// Rotating verb in the hero (stays still for reduced-motion users)
+	const words = ['design', 'build', 'launch'];
+	let wordIndex = $state(0);
+
+	$effect(() => {
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const id = setInterval(() => (wordIndex = (wordIndex + 1) % words.length), 2000);
+		return () => clearInterval(id);
+	});
 </script>
 
 <svelte:head>
-	<!-- Primary Meta Tags -->
-	<title>MakeItsUp | Web & Mobile Apps Development Agency | Fast MVP Launch</title>
-	<meta name="title" content="MakeItsUp | Web & Mobile Apps Development Agency" />
+	<title>Ravi Raj | Web, Mobile & AI Agent Developer</title>
 	<meta
 		name="description"
-		content="We build apps and websites fast. From idea to launch in days, not months. MVP development, SaaS, AI agents & mobile apps. Book your free strategy call."
+		content="I build web apps, mobile apps and AI agents. From idea to launch in weeks, not months. Book a free 30-minute call."
 	/>
 	<meta
 		name="keywords"
-		content="web development, mobile app development, MVP, SaaS, AI agents, startup development, React Native, SvelteKit, Nodejs, Express, SQLite, PostgreSQL"
+		content="web developer, mobile app developer, sveltekit development, saas developer india, mvp development, ai agents, hire app developer, freelance developer"
 	/>
-	<meta name="author" content="MakeItsUp" />
+	<meta name="author" content="Ravi Raj" />
 	<meta name="robots" content="index, follow" />
-	<meta name="language" content="English" />
+	<link rel="canonical" href="https://agency.raviraj.xyz" />
 
-	<!-- Canonical URL -->
-	<link rel="canonical" href="https://makeitsup.com" />
-
-	<!-- Open Graph / Facebook -->
 	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://makeitsup.com/" />
-	<meta property="og:title" content="MakeItsUp | Web & Mobile Apps Development Agency" />
+	<meta property="og:url" content="https://agency.raviraj.xyz" />
+	<meta property="og:title" content="Ravi Raj | Web, Mobile & AI Agent Developer" />
 	<meta
 		property="og:description"
-		content="We build apps and websites fast. From idea to launch in days, not months."
+		content="I build web apps, mobile apps and AI agents. From idea to launch in weeks."
 	/>
-	<meta property="og:image" content="/og-image.jpg" />
-	<meta property="og:image:width" content="1200" />
-	<meta property="og:image:height" content="630" />
-	<meta property="og:locale" content="en_US" />
-	<meta property="og:site_name" content="MakeItsUp" />
-
-	<!-- Twitter -->
-	<meta property="twitter:card" content="summary_large_image" />
-	<meta property="twitter:url" content="https://makeitsup.com/" />
-	<meta property="twitter:title" content="MakeItsUp | Web & Mobile Apps Development Agency" />
-	<meta
-		property="twitter:description"
-		content="We build apps and websites fast. From idea to launch in days, not months."
-	/>
-	<meta property="twitter:image" content="https://makeitsup.com/twitter-image.jpg" />
+	<meta property="og:site_name" content="Ravi Raj" />
+	<!-- Add a 1200×630 image at /static/og-image.png, then uncomment -->
+	<!-- <meta property="og:image" content="https://agency.raviraj.xyz/og-image.png" /> -->
+	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:creator" content="@eravitw" />
-
-	<!-- Theme Color -->
-	<meta name="theme-color" content="#3b82f6" />
-	<meta name="msapplication-TileColor" content="#3b82f6" />
 </svelte:head>
 
-<header class="sticky top-0 z-50 w-full border-b border-border bg-background">
+<!-- Pencil wobble filter used by .sketch borders -->
+<svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+	<filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+		<feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="4" result="n" />
+		<feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" />
+	</filter>
+</svg>
+
+<!-- ───────── Header ───────── -->
+<header class="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
 	<nav
 		aria-label="Main navigation"
 		class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8"
 	>
-		<a href="/" onclick={close} class="flex shrink-0 items-center gap-2.5 select-none">
-			<span
-				class="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"
-			>
-				<svg
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="3"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					class="h-4 w-4"
-				>
-					<path d="M5 20L8 12L12 15L16 6L19 20" />
-				</svg>
-			</span>
-			<span class="text-lg font-bold tracking-tight text-foreground">makeitsup</span>
+		<a href="/" class="hand text-3xl leading-none text-foreground" onclick={closeMenu}>
+			{name}
 		</a>
 
-		<div class="hidden md:flex">
-			<NavigationMenu.Root>
-				<NavigationMenu.List class="flex items-center gap-0">
-					{#each navLinks as link}
-						<NavigationMenu.Item>
-							<NavigationMenu.Link
-								href={link.href}
-								class="inline-flex h-9 items-center rounded-md px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus:outline-none"
-							>
-								{link.label}
-							</NavigationMenu.Link>
-						</NavigationMenu.Item>
-					{/each}
-				</NavigationMenu.List>
-			</NavigationMenu.Root>
-		</div>
+		<ul class="hidden items-center gap-1 md:flex">
+			{#each navLinks as link}
+				<li>
+					<a
+						href={link.href}
+						class="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+					>
+						{link.label}
+					</a>
+				</li>
+			{/each}
+		</ul>
 
-		<div class="hidden items-center gap-2 md:flex">
+		<div class="hidden items-center gap-3 md:flex">
 			<Theme />
-			<Button
-				href="https://cal.com/calravi/30min"
-				target="_blank"
-				class="bg-primary px-5 text-sm font-semibold tracking-wide text-primary-foreground shadow-sm transition-all hover:opacity-90 active:scale-95"
-			>
-				Book Free Strategy Call
-			</Button>
+			<a href={bookingUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+				<IconVideo class="size-4" />
+				{ctaLabel}
+			</a>
 		</div>
 
 		<div class="flex items-center gap-2 md:hidden">
 			<Theme />
-			<Sheet.Root bind:open={mobileOpen}>
-				<Sheet.Trigger>
-					{#snippet child({ props })}
-						<Button
-							{...props}
-							variant="ghost"
-							size="icon"
-							class="h-9 w-9"
-							aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-						>
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								class="size-5"
-								fill="none"
-								viewBox="0 0 24 24"
-								stroke="currentColor"
-								stroke-width="2"
-							>
-								<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-							</svg>
-						</Button>
-					{/snippet}
-				</Sheet.Trigger>
-
-				<Sheet.Content side="left" class="w-72 bg-background p-0">
-					<Sheet.Header class="border-b border-border px-6 py-4">
-						<a href="#home" onclick={close} class="flex items-center gap-2.5 select-none">
-							<span
-								class="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground"
-							>
-								<svg
-									viewBox="0 0 24 24"
-									fill="none"
-									stroke="currentColor"
-									stroke-width="3"
-									stroke-linecap="round"
-									stroke-linejoin="round"
-									class="h-3.5 w-3.5"
-								>
-									<path d="M5 16L5 10L12 15L19 4L19 20" />
-								</svg>
-							</span>
-							<Sheet.Title class="text-base font-bold text-foreground">makeitsup</Sheet.Title>
-						</a>
-					</Sheet.Header>
-
-					<nav aria-label="Mobile navigation" class="flex flex-col gap-1 px-3 py-4">
-						{#each navLinks as link}
-							<a
-								href={link.href}
-								onclick={close}
-								class="flex items-center rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-							>
-								{link.label}
-							</a>
-						{/each}
-					</nav>
-
-					<div class="border-t border-border px-4 py-4">
-						<Button
-							href="#contact"
-							onclick={close}
-							class="w-full bg-primary text-sm font-semibold text-primary-foreground hover:opacity-90"
-						>
-							Book Free Strategy Call
-						</Button>
-					</div>
-				</Sheet.Content>
-			</Sheet.Root>
+			<button
+				type="button"
+				class="flex size-9 items-center justify-center rounded-md hover:bg-accent"
+				aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+				aria-expanded={menuOpen}
+				onclick={() => (menuOpen = !menuOpen)}
+			>
+				{#if menuOpen}<IconX class="size-5" />{:else}<IconMenu2 class="size-5" />{/if}
+			</button>
 		</div>
 	</nav>
+
+	{#if menuOpen}
+		<div class="border-t border-border bg-background px-4 py-3 md:hidden">
+			<ul class="flex flex-col">
+				{#each navLinks as link}
+					<li>
+						<a
+							href={link.href}
+							onclick={closeMenu}
+							class="block rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+						>
+							{link.label}
+						</a>
+					</li>
+				{/each}
+			</ul>
+			<a
+				href={bookingUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+				onclick={closeMenu}
+				class="btn btn-primary mt-3 w-full"
+			>
+				<IconVideo class="size-4" />
+				{ctaLabel}
+			</a>
+		</div>
+	{/if}
 </header>
 
-<section
-	class="relative w-full overflow-hidden bg-background"
-	style="min-height: clamp(420px, 60vh, 680px);"
-	id="hero-section"
->
-	<div
-		class="pointer-events-none absolute inset-0 opacity-[0.03]"
-		style="background-image: linear-gradient(var(--foreground) 1px, transparent 1px), linear-gradient(90deg, var(--foreground) 1px, transparent 1px); background-size: 40px 40px;"
-	></div>
-	<div
-		class="pointer-events-none absolute top-0 right-0 h-105 w-105 translate-x-1/4 -translate-y-1/4 rounded-full opacity-10"
-		style="background: radial-gradient(circle, var(--primary) 0%, transparent 70%);"
-	></div>
-
-	<div class="relative mx-auto flex max-w-6xl items-center px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-		<div class="flex w-full flex-col gap-10 md:flex-row md:items-center md:gap-12 lg:gap-20">
-			<div
-				class="flex min-w-0 flex-1 flex-col items-center gap-6 text-center md:items-start md:text-left"
-			>
-				<h1
-					class="font-heading text-4xl leading-[1.1] font-black tracking-tight sm:text-5xl lg:text-6xl"
-				>
-					Build Apps & Websites<br />
-					<span class="text-primary">in 2 Weeks.</span>
-				</h1>
-				<p class="max-w-md items-center text-base leading-relaxed text-muted-foreground">
-					We design, build and deploy web apps, mobile apps and AI tools.
-				</p>
-				<div class="flex flex-wrap items-center gap-4">
-					<Button size="lg" href="https://cal.com/calravi/30min" target="_blank"
-						>Start Your Project</Button
+<main>
+	<!-- ───────── Hero ───────── -->
+	<section
+		id="top"
+		class="mx-auto flex max-w-6xl flex-col items-center px-4 pt-20 pb-20 text-center sm:px-6 md:pt-28 md:pb-28 lg:px-8"
+	>
+		<h1 class="max-w-4xl text-3xl leading-[1.12] font-bold tracking-tight text-balance md:text-5xl">
+			<span class="sr-only">I design, build and launch web, apps and AI agents.</span>
+			<span aria-hidden="true">
+				I&#32;
+				<span class="relative inline-block text-left align-baseline text-primary">
+					{#each words as w, i}
+						<span
+							class="whitespace-nowrap transition-all duration-500 ease-out motion-reduce:transition-none {i ===
+							wordIndex
+								? 'relative translate-y-0 opacity-100'
+								: i === (wordIndex + words.length - 1) % words.length
+									? 'absolute top-0 left-0 -translate-y-3 opacity-0'
+									: 'absolute top-0 left-0 translate-y-3 opacity-0'}"
+						>
+							{w}
+						</span>
+					{/each}
+				</span>
+				&#32;web, apps and&#32;
+				<span class="relative inline-block whitespace-nowrap">
+					AI agents.
+					<svg
+						class="scribble pointer-events-none absolute -bottom-2 left-0 h-3 w-full text-primary"
+						viewBox="0 0 200 12"
+						preserveAspectRatio="none"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="3"
+						stroke-linecap="round"
+						aria-hidden="true"
 					>
-					<Button variant="outline" size="lg" href="#process">See Process</Button>
-				</div>
-				<div
-					class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground md:justify-start md:text-sm"
-				>
-					<span>✓ 5+ Products Launched</span>
-					<span>•</span>
-					<span>4.9/5 rating</span>
-					<span>•</span>
-					<span>2-week delivery</span>
-				</div>
+						<path d="M3 8 C 40 2, 80 11, 120 5 S 180 3, 197 7" />
+					</svg>
+				</span>
+			</span>
+		</h1>
+
+		<div class="mt-10 flex flex-col items-center">
+			<div class="flex flex-wrap justify-center gap-4">
+				<a href={bookingUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+					<IconVideo class="size-4" />
+					{ctaLabel}
+				</a>
+				<a href="#process" class="btn btn-ghost">See how I work</a>
 			</div>
-
-			<div class="flex flex-1 justify-center md:justify-end">
-				<!-- Grid with gap-6 ensures arrows center perfectly in the space between cards -->
-				<div class="grid w-full max-w-md grid-cols-2 gap-6">
-					<!-- 1. Idea Card -->
-					<div
-						class="relative flex flex-col items-center gap-2 rounded-xl border border-border bg-card p-4"
-					>
-						<div class="flex size-10 items-center justify-center rounded-lg bg-primary/10">
-							<svg
-								class="size-5 text-primary"
-								fill="none"
-								viewBox="0 0 24 24"
-								stroke="currentColor"
-								stroke-width="2"
-							>
-								<path
-									stroke-linecap="round"
-									stroke-linejoin="round"
-									d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"
-								/>
-								<circle cx="12" cy="7" r="4" />
-							</svg>
-						</div>
-						<span class="text-sm font-bold text-foreground">Idea</span>
-						<span class="text-xs text-muted-foreground">Validate your idea</span>
-
-						<!-- Arrow: Idea → Build (Right) -->
-						<div class="absolute top-1/2 -right-3 hidden -translate-y-1/2 sm:flex">
-							<svg viewBox="0 0 24 12" class="w-6 text-muted-foreground/40">
-								<path
-									d="M0 6 H18 M14 2 L18 6 L14 10"
-									stroke="currentColor"
-									stroke-width="1.5"
-									stroke-dasharray="4 3"
-									stroke-linecap="round"
-									stroke-linejoin="round"
-								/>
-							</svg>
-						</div>
-					</div>
-
-					<!-- 2. Build Card -->
-					<div
-						class="relative flex flex-col items-center gap-2 rounded-xl border border-border bg-card p-4"
-					>
-						<div class="flex size-10 items-center justify-center rounded-lg bg-primary/10">
-							<svg
-								class="size-5 text-primary"
-								fill="none"
-								viewBox="0 0 24 24"
-								stroke="currentColor"
-								stroke-width="2"
-							>
-								<path
-									stroke-linecap="round"
-									stroke-linejoin="round"
-									d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"
-								/>
-							</svg>
-						</div>
-						<span class="text-sm font-bold text-foreground">Build</span>
-						<span class="text-xs text-muted-foreground">Build MVP fast</span>
-
-						<!-- Arrow: Build ↓ Launch (Down) -->
-						<div class="absolute -bottom-3 left-1/2 hidden -translate-x-1/2 sm:flex">
-							<svg viewBox="0 0 12 24" class="h-6 text-muted-foreground/40">
-								<path
-									d="M6 0 V18 M2 14 L6 18 L10 14"
-									stroke="currentColor"
-									stroke-width="1.5"
-									stroke-dasharray="4 3"
-									stroke-linecap="round"
-									stroke-linejoin="round"
-								/>
-							</svg>
-						</div>
-					</div>
-
-					<!-- 3. Grow Card -->
-					<div
-						class="relative flex flex-col items-center gap-2 rounded-xl border border-border bg-card p-4"
-					>
-						<div class="flex size-10 items-center justify-center rounded-lg bg-primary/10">
-							<svg
-								class="size-5 text-primary"
-								fill="none"
-								viewBox="0 0 24 24"
-								stroke="currentColor"
-								stroke-width="2"
-							>
-								<line x1="18" y1="20" x2="18" y2="10" />
-								<line x1="12" y1="20" x2="12" y2="4" />
-								<line x1="6" y1="20" x2="6" y2="14" />
-							</svg>
-						</div>
-						<span class="text-sm font-bold text-foreground">Grow</span>
-						<span class="text-xs text-muted-foreground">Scale your product</span>
-					</div>
-
-					<!-- 4. Launch Card (Blue Theme) -->
-					<div
-						class="relative flex flex-col items-center gap-2 rounded-2xl border-2 border-primary bg-primary/10 p-4 shadow-lg shadow-primary/10 dark:bg-primary/20"
-					>
-						<div class="flex size-10 items-center justify-center rounded-xl bg-primary">
-							<svg
-								class="size-5"
-								fill="none"
-								viewBox="0 0 24 24"
-								stroke="currentColor"
-								stroke-width="2"
-							>
-								<path stroke-linecap="round" stroke-linejoin="round" d="M9 11l3 3L22 4" />
-								<path
-									stroke-linecap="round"
-									stroke-linejoin="round"
-									d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
-								/>
-							</svg>
-						</div>
-						<span class="text-sm font-bold text-primary">Launch</span>
-						<span class="text-xs text-foreground/80">Launch to market</span>
-
-						<!-- Arrow: Launch ← Grow (Left) -->
-						<div class="absolute top-1/2 -left-3 hidden -translate-y-1/2 sm:flex">
-							<svg viewBox="0 0 24 12" class="w-6 text-muted-foreground/40">
-								<path
-									d="M24 6 H6 M10 2 L6 6 L10 10"
-									stroke="currentColor"
-									stroke-width="1.5"
-									stroke-dasharray="4 3"
-									stroke-linecap="round"
-									stroke-linejoin="round"
-								/>
-							</svg>
-						</div>
-					</div>
-				</div>
-			</div>
+			<p class="pencil" style="margin: 1rem auto 0;">free 30-min call, no pressure</p>
 		</div>
-	</div>
-</section>
+	</section>
 
-<section id="process" class="bg-background py-16 md:py-24">
-	<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-		<div class="mb-12 text-center">
-			<h2 class="mb-2 text-3xl font-black tracking-tight text-foreground uppercase md:text-4xl">
-				How We Work
-			</h2>
-			<p class="mx-auto mt-4 max-w-2xl text-base text-muted-foreground md:text-lg">
-				A streamlined process to take your idea from concept to launch
-			</p>
-		</div>
+	<!-- ───────── Services ───────── -->
+	<section id="services" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
+		<h2 class="text-center text-3xl font-bold tracking-tight md:text-4xl">What I Provide</h2>
+		<p class="mx-auto mt-2 max-w-xl text-center text-muted-foreground">
+			End-to-end development, I handle all of it myself.
+		</p>
 
-		<div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-			<!-- Step 01 -->
-			<Card.Root class="relative overflow-hidden rounded-xl border border-border bg-card p-6">
-				<div class="mb-4">
-					<span class="text-sm font-black tracking-wider text-foreground uppercase">Step - 01</span>
-				</div>
-				<div class="mb-6 flex h-40 items-center justify-center rounded-lg bg-muted/50">
-					<div class="flex gap-3">
-						<div
-							class="flex size-12 items-center justify-center rounded-xl border border-border bg-background"
-						>
-							<IconCalendarClock class="size-5 text-muted-foreground" />
-						</div>
-						<div
-							class="flex size-12 items-center justify-center rounded-xl border border-primary/30 bg-primary/5"
-						>
-							<svg
-								class="size-5 text-blue-500"
-								fill="none"
-								viewBox="0 0 24 24"
-								stroke="currentColor"
-								stroke-width="2"
+		<div class="mt-8 grid gap-6 md:grid-cols-3">
+			{#each services as s (s.title)}
+				<div class="sketch flex flex-col gap-5 p-6">
+					<!-- two icon tiles, slightly shifted and tilted like photos on a desk -->
+					<div class="relative flex h-36 items-center justify-center rounded-lg bg-muted/60">
+						{#each s.icons as Icon, i}
+							<span
+								class="absolute flex size-16 items-center justify-center rounded-xl border-2 border-graphite bg-card shadow-[3px_3px_0_var(--graphite)] {i ===
+								0
+									? '-translate-x-8 -translate-y-1 -rotate-6 text-primary'
+									: 'translate-x-8 translate-y-3 rotate-6 text-muted-foreground'}"
 							>
-								<path
-									stroke-linecap="round"
-									stroke-linejoin="round"
-									d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
-								/>
-							</svg>
-						</div>
-						<div
-							class="flex size-12 items-center justify-center rounded-xl border border-border bg-background"
-						>
-							<IconMessageCircle class="size-5 text-muted-foreground" />
-						</div>
-						<div
-							class="flex size-12 items-center justify-center rounded-xl border border-border bg-background"
-						>
-							<IconMail class="size-5 text-muted-foreground" />
-						</div>
-					</div>
-				</div>
-				<h3 class="mb-2 text-base font-black tracking-wide text-foreground uppercase">
-					Discovery Call
-				</h3>
-				<p class="text-sm leading-relaxed text-muted-foreground">
-					Free 30-min call to align on your vision and goals.
-				</p>
-			</Card.Root>
-
-			<!-- Step 02 -->
-			<Card.Root class="relative overflow-hidden rounded-xl border border-border bg-card p-6">
-				<div class="mb-4">
-					<span class="text-sm font-black tracking-wider text-foreground uppercase">Step - 02</span>
-				</div>
-				<div class="mb-6 flex h-40 items-center justify-center rounded-lg bg-muted/50">
-					<div class="relative h-32 w-24 rounded-2xl border-2 border-border bg-background p-2">
-						<div class="mb-2 h-2 w-12 rounded-full bg-muted"></div>
-						<div class="mb-2 flex gap-1">
-							<div class="size-8 rounded-full border border-border bg-background"></div>
-							<div class="size-8 rounded-full border border-primary bg-primary/20"></div>
-							<div class="size-8 rounded-full border border-border bg-background"></div>
-						</div>
-						<div class="space-y-1">
-							<div class="h-1.5 w-full rounded-full bg-muted"></div>
-							<div class="h-1.5 w-2/3 rounded-full bg-muted"></div>
-						</div>
-					</div>
-				</div>
-				<h3 class="mb-2 text-base font-black tracking-wide text-foreground uppercase">
-					Design & Plan
-				</h3>
-				<p class="text-sm leading-relaxed text-muted-foreground">
-					Wireframes and architecture plan in one week.
-				</p>
-			</Card.Root>
-
-			<!-- Step 03 -->
-			<Card.Root class="relative overflow-hidden rounded-xl border border-border bg-card p-6">
-				<div class="mb-4">
-					<span class="text-sm font-black tracking-wider text-foreground uppercase">Step - 03</span>
-				</div>
-				<div class="mb-6 flex h-40 items-center justify-center rounded-lg bg-muted/50 p-4">
-					<div class="w-full rounded-lg border border-border bg-background p-3 font-mono text-xs">
-						<div class="mb-1 text-muted-foreground">
-							<span class="text-primary/500">sprint</span>(<span class="text-foreground">week</span>) {'{'} <br />
-						</div>
-						<div class="flex items-center gap-2 pl-3">
-							<span class="text-green-500">✓</span>
-							<span class="text-muted-foreground">Week 1 — Design complete</span>
-						</div>
-						<div class="flex items-center gap-2 pl-3">
-							<span class="text-green-500">✓</span>
-							<span class="text-muted-foreground">Week 2 — Core features live</span>
-						</div>
-						<div class="flex items-center gap-2 pl-3">
-							<span class="text-primary">⟳</span>
-							<span class="text-muted-foreground">Week 3 — Testing & launch</span>
-						</div>
-						<div class="text-muted-foreground">{'}'}</div>
-						<div class="text-muted-foreground">{'build'}({'week'});</div>
-					</div>
-				</div>
-				<h3 class="mb-2 text-base font-black tracking-wide text-foreground uppercase">
-					Build & Grow
-				</h3>
-				<p class="text-sm leading-relaxed text-muted-foreground">
-					Weekly sprints. You see progress every step.
-				</p>
-			</Card.Root>
-
-			<!-- Step 04 -->
-			<Card.Root class="relative overflow-hidden rounded-xl border border-border bg-card p-6">
-				<div class="mb-4">
-					<span class="text-sm font-black tracking-wider text-foreground uppercase">Step - 04</span>
-				</div>
-				<div class="mb-6 flex h-40 items-center justify-center rounded-lg bg-muted/50">
-					<div class="relative">
-						<svg class="h-24 w-24" viewBox="0 0 100 100" fill="none">
-							<path
-								d="M50 10 L70 35 L70 60 Q70 70 50 70 Q30 70 30 60 L30 35 Z"
-								stroke="var(--primary)"
-								stroke-width="2"
-								fill="var(--primary)/10"
-							/>
-							<circle cx="50" cy="40" r="8" stroke="var(--primary)" stroke-width="2" fill="none" />
-							<path
-								d="M20 85 Q50 75 80 85"
-								stroke="var(--border)"
-								stroke-width="2"
-								stroke-linecap="round"
-								fill="none"
-							/>
-						</svg>
-						<div
-							class="absolute -bottom-2 left-1/2 h-8 w-16 -translate-x-1/2 rounded-full bg-muted/50 blur-sm"
-						></div>
-					</div>
-				</div>
-				<h3 class="mb-2 text-base font-black tracking-wide text-foreground uppercase">
-					Launch & Support
-				</h3>
-				<p class="text-sm leading-relaxed text-muted-foreground">
-					Go live. Handle deployment, and stay on hand for bug fixes and feature additions.
-				</p>
-			</Card.Root>
-
-			<!-- CTA Card (spans 2 columns) -->
-			<div
-				class="flex items-center justify-center rounded-xl bg-primary p-8 md:col-span-2 md:p-10 lg:col-span-2"
-			>
-				<div class="text-center">
-					<h3
-						class="mb-6 text-2xl font-black tracking-wide text-primary-foreground uppercase md:text-3xl"
-					>
-						Let's Transform<br />Your Idea Into<br />Reality
-					</h3>
-					<Button
-						size="lg"
-						href="https://cal.com/calravi/30min"
-						target="_blank"
-						class="bg-foreground text-background hover:bg-foreground/90"
-					>
-						Start Your Project
-					</Button>
-
-					<div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-						<!-- Phone -->
-						<a
-							href="tel:+919350167284"
-							class="flex items-center gap-2 rounded-lg bg-primary-foreground/10 px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/20"
-						>
-							<svg
-								class="h-4 w-4"
-								fill="none"
-								viewBox="0 0 24 24"
-								stroke="currentColor"
-								stroke-width="2"
-							>
-								<path
-									stroke-linecap="round"
-									stroke-linejoin="round"
-									d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-								/>
-							</svg>
-							<span>+91 9350167284</span>
-						</a>
-
-						<!-- Email -->
-						<a
-							href="mailto:info@makeitsup.com"
-							class="flex items-center gap-2 rounded-lg bg-primary-foreground/10 px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/20"
-						>
-							<IconMail class="h-4 w-4" />
-							<span>Email Us</span>
-						</a>
-
-						<!-- Location -->
-						<div
-							class="flex items-center gap-2 rounded-lg bg-primary-foreground/10 px-4 py-2 text-sm font-medium text-primary-foreground"
-						>
-							<IconMapPins class="h-4 w-4" />
-							<span>Remote Worldwide</span>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-</section>
-
-<section id="services" class="bg-background py-16 md:py-24">
-	<div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-		<div class="mb-16 text-center">
-			<h2 class="mb-2 text-3xl font-black tracking-tight text-foreground uppercase md:text-4xl">
-				WHAT WE PROVIDE
-			</h2>
-			<p class="mx-auto mt-4 max-w-2xl text-base text-muted-foreground md:text-lg">
-				End-to-end development services tailored to your goals.
-			</p>
-		</div>
-
-		<div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
-			{#each services as service (service.title)}
-				<Card.Root
-					class="group relative flex h-full min-h-60 flex-col items-center justify-start gap-4 overflow-hidden rounded-2xl border border-border bg-card p-8 text-center transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10"
-				>
-					<div class="flex shrink-0 items-center gap-2">
-						{#each service.icons as Icon}
-							<div
-								class="flex size-10 items-center justify-center rounded-2xl bg-primary/10 transition-all duration-300 group-hover:scale-110 group-hover:bg-primary/20 sm:size-14"
-							>
-								<Icon class="size-5 text-primary sm:size-6" />
-							</div>
+								<Icon class="size-7" />
+							</span>
 						{/each}
 					</div>
-					<div class="flex flex-col gap-2">
-						<h3 class="text-sm font-bold tracking-wider uppercase">{service.title}</h3>
-						<p class="text-xs text-muted-foreground">{service.description}</p>
+					<div>
+						<h3 class="text-lg font-semibold">{s.title}</h3>
+						<p class="mt-1 text-sm leading-relaxed text-muted-foreground">{s.description}</p>
 					</div>
-
-					<div
-						class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-					>
-						<div class="absolute inset-0 bg-linear-to-t from-primary/5 to-transparent"></div>
-					</div>
-				</Card.Root>
+				</div>
 			{/each}
+		</div>
+	</section>
+
+	<!-- ───────── Process (a real sequence, so numbered) ───────── -->
+	<section id="process" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
+		<h2 class="text-center text-3xl font-bold tracking-tight md:text-4xl">How I work</h2>
+		<p class="mx-auto mt-2 max-w-xl text-center text-muted-foreground">
+			Four steps from first call to launch.
+		</p>
+
+		<ol class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+			{#each steps as step, i (step.title)}
+				<li class="flex flex-col items-center gap-2 text-center">
+					<span
+						class="hand flex size-12 items-center justify-center rounded-full border-2 border-dashed border-graphite text-3xl leading-none text-foreground"
+					>
+						{i + 1}
+					</span>
+					<h3 class="mt-2 text-lg font-semibold">{step.title}</h3>
+					<p class="text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+					{#if step.note}<p class="pencil" style="margin: 0.55rem auto 0;">{step.note}</p>{/if}
+				</li>
+			{/each}
+		</ol>
+	</section>
+
+	<!-- ───────── About ───────── -->
+	<section id="about" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
+		<div class="grid gap-10 md:grid-cols-2 md:gap-14">
+			<div>
+				<div class="flex items-center gap-4">
+					<img
+						src="/ravi.jpg"
+						alt="Portrait of {name}"
+						class="size-20 -rotate-2 rounded-lg border-2 border-graphite object-cover"
+						width="80"
+						height="80"
+					/>
+					<div>
+						<h2 class="text-2xl font-bold tracking-tight md:text-3xl">{name}</h2>
+						<p class="text-sm text-muted-foreground">{role}</p>
+					</div>
+				</div>
+
+				<div class="mt-6 max-w-prose space-y-3 leading-relaxed text-muted-foreground">
+					<p>
+						I’m a self-taught developer. I learned by building, reading engineering blogs and
+						learning from people around me.
+					</p>
+					<p>
+						I mainly work with
+						<span class="rounded bg-muted px-1 underline decoration-gray-400/50 underline-offset-4"
+							>TypeScript, Python or Rust</span
+						>
+						on a daily basis, and I'm comfortable owning the entire stack.
+					</p>
+					<p>Outside of coding, I enjoy cooking, traveling, painting, and gaming.</p>
+				</div>
+
+				<h3 class="hand mt-10 text-2xl text-foreground">Say hi</h3>
+				<div class="mt-2 flex flex-wrap gap-3">
+					<a href="mailto:{email}" class="btn btn-ghost">
+						<IconMail class="size-4" />
+						{email}
+					</a>
+				</div>
+
+				<ul class="mt-5 flex flex-wrap gap-2.5">
+					{#each socials as { label, href, icon: Icon }}
+						<li>
+							<a
+								{href}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label={label}
+								class="sketch flex size-11 items-center justify-center text-muted-foreground transition-transform hover:-translate-y-0.5 hover:text-primary"
+							>
+								<Icon class="size-5" />
+							</a>
+						</li>
+					{/each}
+				</ul>
+				<p class="pencil" style="margin-left: 0; margin-top: 1rem;">I reply within 24 hours</p>
+			</div>
+
+			<div>
+				<h3 class="text-2xl font-bold tracking-tight md:text-3xl">Experience</h3>
+				<ol class="mt-6 space-y-8 border-l border-dashed border-graphite pl-6">
+					{#each journey as item (item.title)}
+						<li class="relative">
+							<span
+								class="absolute top-2 left-[-1.9rem] size-2.5 rounded-full bg-primary ring-4 ring-background"
+							></span>
+							<div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
+								<h4 class="font-semibold">{item.title}</h4>
+								<time datetime={item.datetime} class="text-sm text-muted-foreground">
+									{item.period}
+								</time>
+							</div>
+							<p class="text-sm text-muted-foreground">{item.company}</p>
+							<p class="mt-2 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+							<div class="mt-3 flex flex-wrap items-center gap-2">
+								{#each item.tech as t}
+									{#if techLogos[t]}
+										<img
+											src={techLogos[t]}
+											alt={t}
+											title={t}
+											class="size-6 rounded-md border border-border bg-background p-1"
+											loading="lazy"
+										/>
+									{:else}
+										<span class="chip">{t}</span>
+									{/if}
+								{/each}
+							</div>
+						</li>
+					{/each}
+				</ol>
+			</div>
+		</div>
+	</section>
+</main>
+
+<section
+	aria-label="Get started"
+	class="mx-auto max-w-6xl px-4 pt-0 pb-16 sm:px-6 md:pb-20 lg:px-8"
+>
+	<div
+		class="sketch flex flex-col items-start gap-5 p-8 md:flex-row md:items-center md:justify-between"
+	>
+		<h2 class="text-2xl font-bold tracking-tight md:text-3xl">
+			Let’s turn your idea into a product.
+		</h2>
+		<div class="flex flex-wrap gap-3">
+			<a href={bookingUrl} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+				<IconVideo class="size-4" />
+				{ctaLabel}
+			</a>
+			<a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+				<IconBrandWhatsapp class="size-4" />
+				WhatsApp
+			</a>
 		</div>
 	</div>
 </section>
