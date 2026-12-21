@@ -34,7 +34,7 @@
 
 	// Replace the # handles with your own
 	const socials = [
-		{ label: 'Instagram', href: 'https://instagram.com/#', icon: IconBrandInstagram },
+		{ label: 'Instagram', href: 'https://www.instagram.com/imr.artist', icon: IconBrandInstagram },
 		{ label: 'YouTube', href: 'https://www.youtube.com/@iMrArtist', icon: IconBrandYoutube },
 		{ label: 'X', href: 'https://x.com/eravitw', icon: IconBrandX },
 		{ label: 'GitHub', href: 'https://github.com/ravixraj', icon: IconBrandGithub }
