@@ -31,6 +31,14 @@
 	--input: oklch(0.22 0.01 260 / 16%);
 	--ring: oklch(0.5 0.21 264 / 55%);
 	--radius: 0.625rem;
+
+	/* brand accents */
+	--brand-instagram: oklch(0.63 0.24 12);
+	--brand-youtube: oklch(0.63 0.25 29);
+	--brand-x: oklch(0.18 0 0);
+	--brand-github: oklch(0.22 0 0);
+	--brand-whatsapp: oklch(0.77 0.17 149);
+	--brand-whatsapp-foreground: oklch(0.18 0.04 155);
 }
 
 .dark {
@@ -56,6 +64,9 @@
 	--border: oklch(1 0 0 / 16%);
 	--input: oklch(1 0 0 / 18%);
 	--ring: oklch(0.72 0.15 264 / 60%);
+
+	--brand-x: oklch(0.96 0 0);
+	--brand-github: oklch(0.96 0 0);
 }
 
 @theme inline {
@@ -80,6 +91,12 @@
 	--color-input: var(--input);
 	--color-ring: var(--ring);
 	--color-graphite: var(--graphite);
+	--color-brand-instagram: var(--brand-instagram);
+	--color-brand-youtube: var(--brand-youtube);
+	--color-brand-x: var(--brand-x);
+	--color-brand-github: var(--brand-github);
+	--color-brand-whatsapp: var(--brand-whatsapp);
+	--color-brand-whatsapp-foreground: var(--brand-whatsapp-foreground);
 	--radius-sm: calc(var(--radius) * 0.6);
 	--radius-md: calc(var(--radius) * 0.8);
 	--radius-lg: var(--radius);
@@ -94,7 +111,8 @@
 	html {
 		@apply font-sans;
 		scroll-behavior: smooth;
-		scroll-padding-top: 80px;
+		scroll-padding-top: 1.5rem;
+		scroll-padding-bottom: 6rem;
 	}
 	body {
 		@apply bg-background text-foreground antialiased;
@@ -147,6 +165,20 @@
 		center / contain no-repeat;
 	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 36' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M42 30C28 34 10 28 6 8'/%3E%3Cpath d='M1 14l5-7 6 6'/%3E%3C/svg%3E")
 		center / contain no-repeat;
+}
+
+/* pencil note with arrow centered below, pointing down */
+.pencil-down {
+	margin-left: auto;
+	margin-right: auto;
+	padding: 0 0 1.75rem;
+	text-align: center;
+}
+.pencil-down::before {
+	left: 50%;
+	top: auto;
+	bottom: 0;
+	transform: translateX(-50%) rotate(180deg);
 }
 
 /* handwriting without arrow: captions, labels, numbers */
